@@ -1,0 +1,7 @@
+/node_modules
+/scrap
+/gallery/
+/dist/
+.parcel-cache
+/tests/test-results/
+/dist_test/

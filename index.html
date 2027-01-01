@@ -1,0 +1,27 @@
+<html>
+<head>
+    <meta charset="utf-8"><title>Triumph Paint 1.0 RC2</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1, user-scalable=no" />
+    <link rel="manifest" href="./manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#282A2C">
+    <link rel="icon" href="./paint48.png"><link rel="apple-touch-icon" href="./paint180.png">
+    <script>
+    for(const name of ["beforeinstallprompt","appinstalled"])addEventListener(name,event=>{
+        event.preventDefault();window.paintInstall=name==="appinstalled"?null:event;
+        dispatchEvent(new Event("paintinstall"));
+    });
+    </script>
+    <link rel="stylesheet" href="_style/main.scss">
+    <script type="module" src="_script/app.js"></script>
+</head>
+<body>
+
+<script>
+    if (window.location.protocol==="file:"){
+        document.body.innerHTML = "<h1 class='error'>You have opened index.html from your file system. This won't work, please serve this file from a (local) webserver.<br><br><a href='https://github.com/pazuzu216/Triumph-Paint/blob/main/DEPLOYMENT.md'>Documentation</a></h1";
+    }
+</script>
+
+</body>
+</html>

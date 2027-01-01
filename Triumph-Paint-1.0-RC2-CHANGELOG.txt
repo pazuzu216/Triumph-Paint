@@ -1,0 +1,12 @@
+Triumph Paint 1.0 RC2
+Changes since RC1
+
+- Added Animation Player with playlists, timing and repeat controls.
+- Press K for Classic keyboard shortcuts and PC or Mac key hints.
+- Aligned seven submenus with Deluxe Paint IV menu order.
+- Select a viewport with Show Page. Shift+Q offers save and resume options.
+- Tile Symmetry can repeat a complete tile with preview and undo.
+- Move can draw on a single image without creating an animation.
+- Preview IFF color mapping before export without changing the original.
+- Review both pages before reducing a shared palette.
+- Fixed issues with fills, stencils, playback and dialog movement.

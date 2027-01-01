@@ -1,0 +1,84 @@
+.sidepanel,
+.dockcontainer{
+  position: absolute;
+  left: 70px;
+  top: 27px;
+  bottom: 20px;
+  display: none;
+
+  &.active{
+    display: block;
+  }
+
+  .panelcontainer{
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    overflow: auto;
+    border: 1px solid black;
+    background-color: $panel-background-color;
+  }
+
+  .panelsizer{
+    position: absolute;
+    right: -4px;
+    bottom: 0;
+    top: 0;
+    width: 4px;
+    cursor: col-resize;
+
+    &:hover:before{
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background-color: rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  // How a free panel positions itself when stacked inside a dock container. Floating
+  // panels override this in _dockpanel.scss; bottom/right stacking is set via inline styles.
+  .free-panel{
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+  }
+}
+
+
+body.override{
+  .sidepanel{
+    .free-panel{
+      .layer.system{
+        display: none;
+
+        + .layer{
+          background-color: rgba(255, 255, 255, 0.1);
+          color: white;
+        }
+      }
+    }
+  }
+
+  // `.toolpanel` is unique to the editor tool-options strip — no need for the old
+  // `.splitpanel .panel .toolbar .toolpanel .options` disambiguation chain.
+  .toolpanel .options{
+    .checkbox.mask{
+      display: none;
+    }
+
+    .checkbox.pressure span{
+      &:before{
+        background-color: #c0c0c0;
+        box-shadow: inset 0 0 0px 2px black;
+      }
+
+    }
+  }
+  
+}

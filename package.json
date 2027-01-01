@@ -1,0 +1,42 @@
+{
+    "name": "triumph-paint",
+    "version": "1.0.0-rc.2",
+    "description": "Amiga-inspired pixel art and animation editor for the web",
+    "repository": "https://github.com/pazuzu216/Triumph-Paint",
+    "author": "Triumph Paint contributors",
+    "license": "MIT",
+    "scripts": {
+        "clean": "rm -rf dist && rm -rf .parcel-cache",
+        "cleanwin": "del /q .\\dist\\*",
+        "build": "vite build",
+        "deploy": "npm run build",
+        "start": "vite --port 4517",
+        "test": "playwright test --config ./tests/playwright.config.js",
+        "postbuild": "node postbuild.mjs",
+        "preview": "node serve.mjs",
+        "test:production": "node ivKeys.mjs && node ivFixes.mjs && node ivDelta.mjs && node ivCoverage.mjs && node workflow.mjs && node classic.mjs && node studio.mjs && node compat.mjs && node parity.mjs && node regression.mjs && node ivcheck.mjs && node rc2.mjs && node classicChecks.mjs && node ivRoundtrip.mjs && node ivInteractions.mjs && node screen.mjs && node smoke.mjs && node cold.mjs && node integration.mjs",
+        "shots": "node shots.mjs",
+        "iv:serve": "node serve.mjs --iv",
+        "iv:dashboard": "node ivGuardCheck.mjs && node ivDashboardCheck.mjs",
+        "iv:audit": "npm run build && node ivRun.mjs && npm run iv:report",
+        "iv:probe": "node ivAudit.mjs",
+        "iv:report": "node ivReport.mjs && node ivDashboardCheck.mjs",
+        "iv:check": "npm run iv:audit",
+        "iv:strict": "npm run iv:audit && node ivReport.mjs --strict"
+    },
+    "source": "index.html",
+    "devDependencies": {
+        "@playwright/test": "^1.58.2",
+        "http-server": "^14.1.1",
+        "playwright": "^1.58.2",
+        "sass": "^1.89.2",
+        "vite": "^7.3.1"
+    },
+    "dependencies": {
+        "fflate": "^0.8.2"
+    },
+    "private": true,
+    "contributors": [
+        "Steffest (DPaint.js)"
+    ]
+}

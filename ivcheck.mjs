@@ -1,0 +1,125 @@
+import {serve} from './serve.mjs';
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const server=serve('dist',4447),b=await chromium.launch();
+try{
+ const p=await b.newPage({viewport:{width:1366,height:768}});
+ p.setDefaultTimeout(6000);
+ const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log(e)});
+ await p.goto('http://127.0.0.1:4447/dpaint/');
+ await p.waitForFunction(()=>document.querySelector('.status')?.dataset.build);
+ await p.locator('header strong').click();
+ await p.locator('nav .group>button[title="Extras"]').hover();await p.locator('nav').getByText('New',{exact:true}).click();
+ await p.locator('dialog[open] select').selectOption('Amiga PAL');
+ await p.locator('dialog[open]').getByText('OK',{exact:true}).click();
+ await p.waitForFunction(()=>document.querySelector('.left .maincanvas').width===320);
+ await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+ const canvas=p.locator('.left .maincanvas'),r=await canvas.boundingBox();
+ const at=(x,y)=>[r.x+r.width*(x+.5)/320,r.y+r.height*(y+.5)/256];
+ const click=(label,button='left')=>p.locator('aside [aria-label="'+label+'"]').click({button});
+ const key=k=>p.keyboard.press(k);
+ const dot=(x,y)=>p.mouse.click(...at(x,y));
+ const drag=async(x,y,a,b)=>{await p.mouse.move(...at(x,y));await p.mouse.down();await p.mouse.move(...at(a,b),{steps:4});await p.mouse.up()};
+ const pixel=(x,y)=>p.evaluate(([x,y])=>[...ImageFile.getCanvas().getContext('2d').getImageData(x,y,1,1).data],[x,y]);
+ const red=[255,0,0,255],empty=[0,0,0,0];
+ await click('Color 2');await key('Shift+R');await drag(30,30,50,50);
+ const menu=async(group,...actions)=>{
+  await p.locator('header strong').click();
+  await p.locator('nav').locator('.group>button[title="'+group+'"]').hover();
+  const list=p.locator('nav .over .list');
+  for(const name of actions.slice(0,-1))await list.getByText(name,{exact:true}).hover();
+  await list.getByText(actions.at(-1),{exact:true}).filter({visible:true}).click();
+ };
+ const ok=()=>p.locator('dialog[open]').getByText(/^(OK|Draw)$/).filter({visible:true}).first().click();
+ const settle=()=>p.waitForTimeout(180);
+
+
+ const dialog=p.locator('dialog[open]');
+ const field=(name,n)=>dialog.getByLabel(name,{exact:true}).fill(String(n));
+ const command=name=>dialog.getByText(name,{exact:true}).click();
+ await key('q');await p.keyboard.down('Shift');await drag(65,67,95,75);await p.keyboard.up('Shift');await dot(80,57);
+ assert.deepEqual(await pixel(95,67),red);await key('u');await settle();
+ await key('Shift+V');await dialog.getByLabel('Type').selectOption('Airbrush');await field('Airbrush',3);await key('Enter');
+ await p.evaluate(()=>{window.oldRandom=Math.random;window.drawCalls=0;Math.random=()=>{drawCalls++;return 0}});
+ await key('v');await drag(70,70,79,70);
+ assert.ok(await p.evaluate(()=>{Math.random=oldRandom;return drawCalls>=60}));
+ assert.deepEqual(await pixel(79,70),red);await key('u');await settle();
+ await key('Shift+V');await dialog.getByLabel('Type').selectOption('Continuous');await ok();
+ await key('b');await drag(33,33,38,38);await menu('Brush','Bend','Bend horizontal');await drag(75,75,81,73);
+ assert.ok(await p.evaluate(()=>ImageFile.getCurrentFile().classic.brush.transform.bendAt<.5));
+ await key('d');await key('.');
+ if(process.env.IV_RECORD)console.log(JSON.stringify({ivPassed:["TOOLS-Kurve", "SPACING-Airbrush", "BRUSH-Bend_horizontal"]}));console.log('Curve lock, Airbrush N, dialog Enter and adjustable Bend passed');
+ await key('j');await settle();
+ await click('Color 2');await key('p');if(await p.locator('.mixcontrols input').first().getAttribute('max')==='15')await p.locator('dialog[open]').getByText('12 / 24 bit',{exact:true}).click();await p.locator('.mixcontrols input').first().fill('130');await ok();
+ const changed=await p.evaluate(()=>Palette.get()[2].slice(0,3));
+ assert.notDeepEqual(changed,red.slice(0,3));
+ await key('j');await settle();
+ assert.deepEqual(await pixel(40,40),[...changed,255]);
+ await p.evaluate(async()=>{
+  const old=ImageFile.clone();delete old.image.classic.paletteMode;
+  old.image.classic.spare.palette[2]=[45,67,89];await ImageFile.restore(old,true);
+ });
+ await key('j');await settle();
+ assert.deepEqual(await p.evaluate(()=>Palette.get()[2].slice(0,3)),[45,67,89]);
+ await key('j');await settle();assert.deepEqual(await pixel(40,40),[...changed,255]);
+ console.log('Shared and legacy separate spare palettes passed');
+ await key('b');await drag(33,33,38,38);
+ await menu('Effect','Perspective','Fill Screen');await settle();
+ assert.deepEqual(await pixel(121,110),[...changed,255]);
+ await key('u');await settle();assert.deepEqual(await pixel(121,110),empty);
+ await menu('Anim','Frames','Set Number of Frames');await field('Frames',6);await ok();await settle();
+ await key('2');await menu('Anim','Move');await field('Frames',3);await field('Move X',12);
+ await dialog.getByLabel('Record',{exact:true}).selectOption('Backward');await ok();await settle();
+ assert.deepEqual(await p.evaluate(()=>ImageFile.getTracks().at(-1).keys.slice(0,3).map(k=>k.frame)),[1,2,3]);
+ await key('u');await settle();
+ await key('Shift+1');await menu('Anim','AnimBrush','Pick up');await field('Count',3);await ok();
+ const ar=await canvas.boundingBox();await p.mouse.move(ar.x+60,ar.y+60);await p.mouse.down();await p.mouse.move(ar.x+80,ar.y+80);await p.mouse.up();
+ for(const period of [2,6]){
+  await menu('Anim','AnimBrush','Settings');await field('Duration',period);await field('Current',1);await ok();
+  for(const i of [2,3,1]){
+   await key('8');await menu('Anim','AnimBrush','Settings');
+   assert.equal(await dialog.getByLabel('Current',{exact:true}).inputValue(),String(i));await command('Cancel');
+  }
+ }
+ await p.locator('footer [aria-label="Del"]').click();await command('Cancel');
+ assert.equal(await p.evaluate(()=>ImageFile.getFrameCount()),6);
+ if(process.env.IV_RECORD)console.log(JSON.stringify({ivPassed:["PER-Fyll_skjerm", "MOVE-Record"]}));console.log('Fill Screen, Backward, manual cels and delete cancellation passed');
+ const mask=await p.evaluate(async()=>{
+  const f=ImageFile.getCurrentFile(),bits=new Uint8Array(f.width*f.height);bits[1]=1;
+  const stencil={width:f.width,height:f.height,bytes:btoa(Array.from(bits,b=>String.fromCharCode(b)).join(''))};
+  const dppv=Array.from({length:104},(_,i)=>i);
+  const bytes=await Generate.iff({palette:'locked',dppv,stencil}).file.arrayBuffer();
+  await ImageFile.handleBinary(bytes,'metadata.iff','file');
+  return [...new Uint8Array(bytes)];
+ });
+ await settle();
+ const readMask=()=>p.evaluate(()=>[...atob(ImageFile.getCurrentFile().classic.stencil.bytes).slice(0,3)].map(c=>c.charCodeAt(0)));
+ assert.deepEqual(await readMask(),[0,1,0]);
+ assert.deepEqual(await p.evaluate(()=>ImageFile.getCurrentFile().classic.dppv),Array.from({length:104},(_,i)=>i));
+ await menu('Effect','Stencil','Free stencil');
+ const choose=p.waitForEvent('filechooser');await menu('Effect','Stencil','Load stencil');
+ await (await choose).setFiles({name:'mask.iff',mimeType:'application/octet-stream',buffer:Buffer.from(mask)});
+ await p.waitForFunction(()=>ImageFile.getCurrentFile().classic.stencil?.on);
+ assert.deepEqual(await readMask(),[0,1,0]);
+ console.log('Same ILBM stencil polarity in both loaders, 104 DPPV bytes retained');
+ await menu('Extras','Transform','IFF Data');
+ await field('Grid X',23.5);await ok();
+ await menu('Extras','Transform','IFF Data');
+ assert.equal(await dialog.getByLabel('Grid X',{exact:true}).inputValue(),'23.5');
+ await key('Escape');
+ await key('Shift+F');
+ await dialog.locator('.fillBank [title="Wrap"]').click();
+ assert.equal(await dialog.getByLabel('Type',{exact:true}).inputValue(),'Wrap');
+ await key('Escape');
+ console.log('DPPV grid edit and Wrap selector passed');
+ await menu('Effect','Stencil','Free stencil');
+ await menu('Anim','Frames','Set Number of Frames');await field('Frames',3);await ok();await settle();
+ const load=p.waitForEvent('filechooser');await menu('Picture','Load');
+ await (await load).setFiles({name:'attributes.iff',mimeType:'application/octet-stream',buffer:Buffer.from(mask)});
+ await ok();await settle();
+ assert.equal(await p.evaluate(()=>ImageFile.getFrameCount()),3);
+ assert.deepEqual(await readMask(),[0,1,0]);
+ assert.deepEqual(await p.evaluate(()=>ImageFile.getCurrentFile().classic.dppv),Array.from({length:104},(_,i)=>i));
+ console.log('Replace current frame retains IFF stencil and perspective');
+ assert.deepEqual(errors,[]);
+}finally{await b.close();server.close()}

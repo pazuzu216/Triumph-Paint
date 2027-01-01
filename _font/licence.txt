@@ -1,0 +1,6 @@
+The FontStruction “Amiga Topaz”
+(https://fontstruct.com/fontstructions/show/675155) by Patrick H. Lauke is
+licensed under a Creative Commons Attribution license
+(http://creativecommons.org/licenses/by/3.0/).
+
+Derived from the original Topaz-8 Amiga font, included with Workbench 1.x by Bob Burns
