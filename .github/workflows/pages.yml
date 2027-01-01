@@ -1,0 +1,44 @@
+name: Publish Triumph Paint
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and extract released RC2 server files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZIP: Triumph-Paint-1.0-RC2-server.zip
+          SHA256: fca0bba6306578185b41ff529e2575080164d9cfd5a3a2d46bcbdeae4b61093d
+        run: |
+          set -eu
+          gh release download v1.0.0-rc.2 --repo "$GITHUB_REPOSITORY" --pattern "$ZIP"
+          printf '%s  %s\n' "$SHA256" "$ZIP" | sha256sum --check -
+          unzip -q "$ZIP" -d site
+          test -s site/index.html && test -s site/sw.js && test -s site/manifest.json
+          test -s site/_font/amiga-topaz.otf
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

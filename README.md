@@ -1,6 +1,6 @@
 # Triumph Paint 1.0 RC2
 
-[**Download the server ZIP**](https://github.com/pazuzu216/Triumph-Paint/releases/download/v1.0.0-rc.2/Triumph-Paint-1.0-RC2-server.zip) · [Release notes and checksums](https://github.com/pazuzu216/Triumph-Paint/releases/tag/v1.0.0-rc.2) · [Deployment guide](DEPLOYMENT.md)
+[**Open Triumph Paint in your browser**](https://pazuzu216.github.io/Triumph-Paint/) · [**Download the server ZIP**](https://github.com/pazuzu216/Triumph-Paint/releases/download/v1.0.0-rc.2/Triumph-Paint-1.0-RC2-server.zip) · [Release notes and checksums](https://github.com/pazuzu216/Triumph-Paint/releases/tag/v1.0.0-rc.2) · [Deployment guide](DEPLOYMENT.md)
 
 ![Triumph Paint icon](public/paint48.png) **Pixel art and animation in your browser.** Triumph Paint brings a Deluxe Paint IV-inspired workflow to modern computers. Start with a 320 × 256 PAL canvas, pick up a section of your drawing as a brush, and paint across frames. The JavaScript editor draws on HTML Canvas. No Amiga emulator, ROM or Workbench installation is required.
 

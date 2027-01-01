@@ -1,5 +1,11 @@
 # Deploy Triumph Paint 1.0 RC2
 
+## GitHub Pages
+
+[Use the hosted app](https://pazuzu216.github.io/Triumph-Paint/) without installing a server. Projects saved in another browser profile or on a different website do not transfer automatically. Export a project file first.
+
+Maintainers can run **Actions > Publish Triumph Paint > Run workflow** from main. The manual workflow uses the release ZIP and verifies its pinned SHA-256 before deploying. To publish another build, review and update the release tag, ZIP name and digest together. Ordinary pushes do not deploy.
+
 ## Shared hosting, FTP or SFTP
 
 1. Open the [RC2 release](https://github.com/pazuzu216/Triumph-Paint/releases/tag/v1.0.0-rc.2). Download **Triumph-Paint-1.0-RC2-server.zip** and **SHA256SUMS.txt**. GitHub's automatic source archives are for developers.
